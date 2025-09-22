@@ -1,21 +1,28 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:fireflutter/providers/userprovider.dart';
+import 'package:fireflutter/providers/sensor_provider.dart';
+import 'package:fireflutter/providers/marketplace_provider.dart';
 import 'package:fireflutter/screens/splashscreen.dart';
-import 'package:fireflutter/widgets/locationPicker.dart';
-import 'package:fireflutter/widgets/HomeScreen.dart';
 import 'package:flutter/material.dart';
 import 'package:fireflutter/firebase_options.dart';
-import 'package:fireflutter/screens/dashboard.dart';
-import 'package:latlong2/latlong.dart';
 import 'package:provider/provider.dart';
+import 'services/local_storage_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
-  runApp(ChangeNotifierProvider(
-    create: (context) => Userprovider(),
-    child: MyApp(),
-  ));
+  await LocalStorageService.init();
+
+  runApp(
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (context) => Userprovider()),
+        ChangeNotifierProvider(create: (context) => SensorProvider()),
+        ChangeNotifierProvider(create: (context) => MarketplaceProvider()),
+      ],
+      child: MyApp(),
+    ),
+  );
 }
 
 class MyApp extends StatelessWidget {

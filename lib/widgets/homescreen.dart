@@ -1,7 +1,7 @@
 import 'package:fireflutter/screens/buymecoffee.dart';
-import 'package:fireflutter/screens/dashboard.dart';
+import 'package:fireflutter/screens/enhanced_dashboard.dart';
 import 'package:fireflutter/screens/profile.dart';
-import 'package:fireflutter/screens/seller.dart';
+import 'package:fireflutter/screens/enhanced_seller.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
@@ -16,7 +16,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   final List<Widget> _pages = [
     DashboardScreen(),
-    BuyerSellerScreen(),
+    EnhancedBuyerSellerScreen(),
     ProfilePage(),
   ];
 
