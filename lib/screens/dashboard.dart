@@ -27,20 +27,29 @@ class _DashboardScreenState extends State<DashboardScreen> {
     var userprovider = Provider.of<Userprovider>(context);
 
     return Scaffold(
-      
       body: StreamBuilder<DatabaseEvent>(
         stream: sensorRef.onValue,
         builder: (context, snapshot) {
-          if (snapshot.hasError) {
-            return Center(child: Text('❌ Error loading data.'));
-          }
-
           if (snapshot.connectionState == ConnectionState.waiting &&
               lastData.isEmpty) {
             return Center(child: CircularProgressIndicator());
           }
 
-          final data = snapshot.data?.snapshot.value as Map? ?? lastData;
+          final rawValue = snapshot.data?.snapshot.value;
+          final Map<String, dynamic> incomingData = rawValue is Map
+              ? Map<String, dynamic>.from(rawValue)
+              : <String, dynamic>{};
+
+          final hasIncomingData = incomingData.isNotEmpty;
+          final hasCachedData = lastData.isNotEmpty;
+          final hasErrorOrNoData = snapshot.hasError || !hasIncomingData;
+
+          final Map<String, dynamic> data = hasIncomingData
+              ? incomingData
+              : (hasCachedData
+                  ? Map<String, dynamic>.from(lastData)
+                  : <String, dynamic>{});
+
           if (data.isNotEmpty) lastData = Map<String, dynamic>.from(data);
 
           final temperature = data['temperature']?.toStringAsFixed(1) ?? '--';
@@ -68,6 +77,24 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 children: [
                   Text('Welcome ${userprovider.userName}!'),
                   SizedBox(height: 8),
+                  if (hasErrorOrNoData)
+                    Container(
+                      margin: const EdgeInsets.only(bottom: 12),
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: Colors.amber.shade100,
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Text(
+                        hasCachedData
+                            ? 'Live data is unavailable. Showing the last available values.'
+                            : 'No live data changes found. Showing dummy UI values for now.',
+                        style: TextStyle(
+                          color: Colors.brown.shade800,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
                   Text(
                     'Current Compost Status',
                     style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
@@ -229,7 +256,6 @@ class _AnimatedSensorWidgetState extends State<AnimatedSensorWidget> {
     );
   }
 }
-
 
 class BuyerMapScreen extends StatelessWidget {
   @override
