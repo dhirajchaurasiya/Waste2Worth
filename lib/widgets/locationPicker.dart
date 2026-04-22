@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
+import 'package:fireflutter/services/location_permission_service.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:geolocator/geolocator.dart';
 
@@ -21,10 +22,14 @@ class _LocationPickerState extends State<LocationPicker> {
 
   Future<void> _getCurrentLocation() async {
     try {
-      Position position = await Geolocator.getCurrentPosition(
-        desiredAccuracy: LocationAccuracy.best,
-        forceAndroidLocationManager: true,
-      );
+      final position = await LocationPermissionService.getCurrentPosition();
+
+      if (position == null) {
+        setState(() {
+          _isLoading = false;
+        });
+        return;
+      }
 
       setState(() {
         currentLocation = position;

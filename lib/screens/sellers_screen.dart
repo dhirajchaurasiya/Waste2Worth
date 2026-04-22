@@ -1,8 +1,8 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:fireflutter/globals.dart';
+import 'package:fireflutter/services/location_permission_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
-import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:geocoding/geocoding.dart';
@@ -17,7 +17,6 @@ class SellerMap extends StatefulWidget {
 class _SellerMapState extends State<SellerMap> {
   String? name;
   String? output;
-  Position? _currentPosition; // User's current location
   bool _isLoading = true; // Loading state
   var db = FirebaseFirestore.instance;
   MapController mapController = MapController();
@@ -55,10 +54,13 @@ class _SellerMapState extends State<SellerMap> {
   // Fetch user's current location
   Future<void> _getCurrentLocation() async {
     try {
-      Position position = await Geolocator.getCurrentPosition(
-        desiredAccuracy: LocationAccuracy.best,
-        forceAndroidLocationManager: true,
-      );
+      final position = await LocationPermissionService.getCurrentPosition();
+      if (position == null) {
+        setState(() {
+          _isLoading = false;
+        });
+        return;
+      }
       // mapController.move(LatLng(position.latitude, position.longitude), 13.0);
 
       setState(() {
@@ -102,16 +104,17 @@ class _SellerMapState extends State<SellerMap> {
                   right: MediaQuery.of(context).size.width * 0.05,
                   child: FloatingActionButton(
                     onPressed: () {
-                      Geolocator.getCurrentPosition(
-                        desiredAccuracy: LocationAccuracy.high,
-                      ).then((value) {
+                      LocationPermissionService.getCurrentPosition()
+                          .then((value) {
+                        if (value == null) return;
                         setState(() {
                           currentLocation = value;
                         });
                         mapController.move(
-                            LatLng(currentLocation!.latitude,
-                                currentLocation!.longitude),
-                            17.0);
+                          LatLng(currentLocation!.latitude,
+                              currentLocation!.longitude),
+                          17.0,
+                        );
                       });
                       print("object");
                     },
@@ -156,10 +159,6 @@ class _SellerMapState extends State<SellerMap> {
                           .map((seller) {
                             double? lat = _parseDouble(seller['lat']);
                             double? long = _parseDouble(seller['long']);
-                            String? name = seller['name'];
-                            String? phonenumber = seller['phonenumber'];
-                            String? address = seller['address'];
-
                             if (lat != null && long != null) {
                               return Marker(
                                 width: 80.0,

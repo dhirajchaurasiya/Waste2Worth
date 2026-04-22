@@ -2,6 +2,7 @@ import 'package:fireflutter/screens/buymecoffee.dart';
 import 'package:fireflutter/screens/dashboard.dart';
 import 'package:fireflutter/screens/profile.dart';
 import 'package:fireflutter/screens/seller.dart';
+import 'package:fireflutter/services/location_permission_service.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
@@ -20,10 +21,19 @@ class _HomeScreenState extends State<HomeScreen> {
     ProfilePage(),
   ];
 
+  Future<void> _requestLocationPermissionIfBuyerSeller(int index) async {
+    if (index != 1) {
+      return;
+    }
+
+    await LocationPermissionService.ensurePermission();
+  }
+
   void _onItemTapped(int index) {
     setState(() {
       _selectedIndex = index;
     });
+    _requestLocationPermissionIfBuyerSeller(index);
     _pageController.jumpToPage(index);
   }
 
@@ -52,6 +62,7 @@ class _HomeScreenState extends State<HomeScreen> {
           setState(() {
             _selectedIndex = index;
           });
+          _requestLocationPermissionIfBuyerSeller(index);
         },
         children: _pages,
       ),
