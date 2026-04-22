@@ -2,7 +2,6 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:fireflutter/providers/userprovider.dart';
 import 'package:fireflutter/screens/splashscreen.dart';
 import 'package:fireflutter/widgets/locationPicker.dart';
-import 'package:fireflutter/widgets/HomeScreen.dart';
 import 'package:flutter/material.dart';
 import 'package:fireflutter/firebase_options.dart';
 import 'package:fireflutter/screens/dashboard.dart';
